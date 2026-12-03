@@ -36,36 +36,40 @@ footer{font-size:13px;color:var(--sub);text-align:center;padding:0 16px 30px}
   <div class="bar" id="bar"></div>
 </header>
 <main id="grid"></main>
-<footer>影像來源：交通部公路局 CCTV。影像中斷時按「重新連線」。</footer>
+<footer>路線：斗六 → 台1丁 → 莿桐 → 台1 → 西螺，約 15 公里。影像來源：交通部公路局 CCTV、經濟部水利署。影像中斷時按「重新連線」。</footer>
 <script>
 {
 const S6='https://cctv-ss06.thb.gov.tw/',S8='https://cctv-ss08.thb.gov.tw/';
+const W='https://c01.twipcam.com/cam/snapshot/';
 const cams=[
- {r:'台1丁',k:'6K+750',n:'斗六 西平路',u:S6+'T1D-6K+750',g:'t1'},
- {r:'台1丁',k:'11K+150',n:'斗六往西',u:S6+'T1D-11K+150',g:'t1'},
- {r:'台1丁',k:'12K+750',n:'接台1線前',u:S6+'T1D-12K+750',g:'t1'},
- {r:'台1',k:'236K+150',n:'莿桐',u:S6+'T1-236K+150',g:'t1'},
- {r:'台1',k:'230K+450',n:'西螺南',u:S6+'T1-230K+450',g:'t1'},
- {r:'台1',k:'228K+200',n:'西螺北・近西螺大橋',u:S6+'T1-228K+200',g:'t1'},
- {r:'台78',k:'36K+295',n:'斗六段',u:S8+'T78-36+K+295',g:'t78'},
- {r:'台78',k:'39K+431',n:'古坑段',u:S8+'T78-39K+431',g:'t78'}
+ {r:'台1丁',k:'6K+750',n:'斗六 西平路・出發',u:S6+'T1D-6K+750',g:'me'},
+ {r:'台1丁',k:'6K+900',n:'斗六 西平路・另一向',u:S6+'T1D-6K+900',g:'me'},
+ {r:'水利署',k:'雨天看',n:'莿桐 烏塗仔排水',u:W+'wra-002944.jpg',g:'me',snap:1},
+ {r:'台1',k:'230K+450',n:'莿桐→西螺',u:S6+'T1-230K+450',g:'me'},
+ {r:'台1',k:'228K+200',n:'西螺・快到公司',u:S6+'T1-228K+200',g:'me'},
+ {r:'台1',k:'236K+150',n:'莿桐南・往斗南',u:S6+'T1-236K+150',g:'alt'},
+ {r:'台1丁',k:'11K+150',n:'斗六往斗南',u:S6+'T1D-11K+150',g:'alt'},
+ {r:'台1丁',k:'12K+750',n:'斗南附近',u:S6+'T1D-12K+750',g:'alt'},
+ {r:'台78',k:'36K+295',n:'斗六段',u:S8+'T78-36+K+295',g:'alt'},
+ {r:'台78',k:'39K+431',n:'古坑段',u:S8+'T78-39K+431',g:'alt'}
 ];
-const groups=[['all','全部'],['t1','台1丁＋台1線'],['t78','台78線']];
-let cur='all',rev=false;
-try{cur=localStorage.getItem('route')||'all';rev=localStorage.getItem('rev')==='1'}catch(e){}
+const groups=[['me','我的路線'],['alt','其他路線'],['all','全部']];
+let cur='me',rev=false;
+setInterval(()=>{for(const i of document.querySelectorAll('img[data-snap]'))i.src=i.dataset.base+'?t='+Date.now()},60000);
+try{cur=localStorage.getItem('route2')||'me';rev=localStorage.getItem('rev')==='1'}catch(e){}
 const grid=document.getElementById('grid'),bar=document.getElementById('bar');
 function render(){
   let list=cams.filter(c=>cur==='all'||c.g===cur);
   if(rev)list=list.slice().reverse();
   const t=Date.now();
-  grid.innerHTML=list.map((c,i)=>`<div class="cam"><img alt="${c.r} ${c.k}" src="${c.u}?t=${t}" onerror="this.outerHTML='<div class=err>影像暫時無法連線</div>'"><div class="cap"><b><span class="sign">${c.r}</span>${c.n}</b><span>${c.k}</span></div></div>`).join('');
+  grid.innerHTML=list.map((c,i)=>`<div class="cam"><img alt="${c.r} ${c.k}" src="${c.u}?t=${t}"${c.snap?` data-snap="1" data-base="${c.u}"`:''} onerror="this.outerHTML='<div class=err>影像暫時無法連線</div>'"><div class="cap"><b><span class="sign">${c.r}</span>${c.n}</b><span>${c.k}</span></div></div>`).join('');
   bar.innerHTML=groups.map(([v,l])=>`<button data-g="${v}" class="${v===cur?'on':''}">${l}</button>`).join('')+`<button id="dir">${rev?'下班：西螺→斗六':'上班：斗六→西螺'}</button><button id="re">重新連線</button>`;
 }
 bar.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.g)cur=b.dataset.g;
   if(b.id==='dir')rev=!rev;
-  try{localStorage.setItem('route',cur);localStorage.setItem('rev',rev?'1':'0')}catch(e){}
+  try{localStorage.setItem('route2',cur);localStorage.setItem('rev',rev?'1':'0')}catch(e){}
   render();
 });
 render();
