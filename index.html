@@ -41,6 +41,11 @@ h1 small{display:block;font-size:13px;font-weight:500;opacity:.8;margin-top:6px;
 .legend{display:flex;gap:14px;flex-wrap:wrap;padding:10px 14px;font-size:13px;color:var(--sub);border-top:1px solid var(--line)}
 .legend i{display:inline-block;width:18px;height:4px;border-radius:2px;background:var(--road2);vertical-align:middle;margin-right:6px}
 .legend i.alt{background:#8a958f}
+.gm{display:flex;gap:8px;margin-bottom:12px}
+.gm a{flex:1;min-height:52px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:14px;text-decoration:none;font-weight:700;font-size:15px;line-height:1.2;text-align:center;padding:6px 10px}
+.gm .traffic{background:var(--sign);color:#2a2100}
+.gm .nav{background:var(--road);color:#fff}
+.gm small{display:block;font-weight:500;font-size:11px;opacity:.8}
 .tabs{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto}
 .tabs button{flex:none;min-height:40px;padding:0 16px;border-radius:20px;background:var(--card);color:var(--ink);font-size:15px;border:1px solid var(--line)}
 .tabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -97,6 +102,7 @@ footer{font-size:12px;color:var(--sub);text-align:center;padding:0 16px 30px}
   </section>
 
   <section>
+    <div class="gm" id="gm"></div>
     <div class="tabs" id="tabs"></div>
     <div class="list" id="list"></div>
   </section>
@@ -179,6 +185,9 @@ function render(){
   applyMode();
   document.querySelectorAll('#dirs button').forEach(b=>b.classList.toggle('on',b.dataset.m===mode));
   $('#autoHint').textContent=mode==='auto'?(rev?'現在：下班':'現在：上班'):'12點前上班';
+  const TR='https://www.google.com/maps/@?api=1&map_action=map&center=23.752,120.505&zoom=13&layer=traffic';
+  const NAV='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent('太陽生鮮農產股份有限公司 西螺')+'&travelmode=driving';
+  $('#gm').innerHTML=`<a class="traffic" href="${TR}" target="_blank" rel="noopener">🚦 看全線車流<small>Google 地圖・含沒有鏡頭的路段</small></a>`+(rev?'':`<a class="nav" href="${NAV}" target="_blank" rel="noopener">🧭 導航到公司<small>從你現在的位置出發</small></a>`);
   $('#tabs').innerHTML=tabs.map(([v,l])=>`<button data-t="${v}" class="${v===tab?'on':''}">${l}</button>`).join('')+'<button class="re" id="re">↻ 重新連線</button>';
   let list=cams.filter(c=>tab==='all'||c.g===tab);
   const me=list.filter(c=>c.g==='me'),alt=list.filter(c=>c.g==='alt');
@@ -189,7 +198,7 @@ function render(){
     <div class="head"><div class="num">${c.no}</div><div><h2><span class="shield ${c.w?'w':''}">${c.r}</span>${c.n}</h2><p>${c.d}・${c.k}</p></div></div>
     <div class="views">${c.v.map(v=>`<div class="view"><img loading="lazy" alt="${c.n} ${v.t}" src="${v.u}${v.snap?'?t='+t:''}" ${v.snap?`data-snap="${v.u}"`:''} onerror="this.outerHTML='<div class=err>影像暫時無法連線</div>'"><span class="tag ${v.snap?'':'live'}">${v.snap?'每分鐘更新':'LIVE'}・${v.t}</span></div>`).join('')}</div>
     <div class="acts"><button data-show="${c.id}">📍 在地圖上看</button><a href="https://www.google.com/maps/search/?api=1&query=${c.ll[0]},${c.ll[1]}" target="_blank" rel="noopener">Google 地圖</a></div>
-   </article>`).join('')+(tab!=='alt'?'<p class="note">大美到莿桐中間那段台1丁沒有公路局鏡頭，所以那段看不到。</p>':'');
+   </article>`).join('')+(tab!=='alt'?'<p class="note">斗六到莿桐中間（包括過橋那段）沒有公開的路況鏡頭，這段請按上面的「🚦 看全線車流」，用 Google 地圖的紅黃綠看塞車。</p>':'');
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
