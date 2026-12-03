@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>斗六⇄西螺 即時路況</title>
+<style>
+/* VOICE: 實用、安靜，出門前 10 秒看完
+   IDEA: 公路沿線的里程牌，一路往前排
+   PICTURE: 即時影像本身
+   COLOUR/TYPE: 公路綠 #0b6b3a + 白，系統字
+   LAYOUT: 單欄手機優先，桌機兩欄 */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f4,#0f1612);--card:light-dark(#fff,#18221c);--ink:light-dark(#12201a,#e8efe9);--sub:light-dark(#55665c,#9fb0a5);--road:#0b6b3a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,"PingFang TC","Noto Sans TC",system-ui,sans-serif}
+header{background:var(--road);color:#fff;padding:18px max(4vw,14px)}
+h1{margin:0;font-size:24px;line-height:1.15}
+header p{margin:4px 0 0;font-size:14px;opacity:.85}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+button{font:inherit;font-size:15px;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid #fff6;background:#ffffff1f;color:#fff;cursor:pointer}
+button.on{background:#fff;color:var(--road);font-weight:700}
+main{padding:14px max(4vw,14px) 40px;display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));max-width:1200px;margin:auto}
+.cam{background:var(--card);border-radius:12px;overflow:hidden;box-shadow:0 1px 3px #0002}
+.cam img{display:block;width:100%;aspect-ratio:352/240;object-fit:cover;background:#000}
+.cap{padding:10px 12px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.cap b{font-size:16px}.cap span{font-size:13px;color:var(--sub);white-space:nowrap}
+.sign{display:inline-block;background:var(--road);color:#fff;border-radius:4px;padding:0 6px;font-size:13px;margin-right:6px}
+.err{padding:30px 12px;text-align:center;color:var(--sub);font-size:14px;background:#0001}
+footer{font-size:13px;color:var(--sub);text-align:center;padding:0 16px 30px}
+</style>
+</head>
+<body>
+<header>
+  <h1>斗六 ⇄ 西螺 即時路況</h1>
+  <p>公路局即時影像・畫面直接連線，打開就是現在</p>
+  <div class="bar" id="bar"></div>
+</header>
+<main id="grid"></main>
+<footer>影像來源：交通部公路局 CCTV。影像中斷時按「重新連線」。</footer>
+<script>
+{
+const S6='https://cctv-ss06.thb.gov.tw/',S8='https://cctv-ss08.thb.gov.tw/';
+const cams=[
+ {r:'台1丁',k:'6K+750',n:'斗六 西平路',u:S6+'T1D-6K+750',g:'t1'},
+ {r:'台1丁',k:'11K+150',n:'斗六往西',u:S6+'T1D-11K+150',g:'t1'},
+ {r:'台1丁',k:'12K+750',n:'接台1線前',u:S6+'T1D-12K+750',g:'t1'},
+ {r:'台1',k:'236K+150',n:'莿桐',u:S6+'T1-236K+150',g:'t1'},
+ {r:'台1',k:'230K+450',n:'西螺南',u:S6+'T1-230K+450',g:'t1'},
+ {r:'台1',k:'228K+200',n:'西螺北・近西螺大橋',u:S6+'T1-228K+200',g:'t1'},
+ {r:'台78',k:'36K+295',n:'斗六段',u:S8+'T78-36+K+295',g:'t78'},
+ {r:'台78',k:'39K+431',n:'古坑段',u:S8+'T78-39K+431',g:'t78'}
+];
+const groups=[['all','全部'],['t1','台1丁＋台1線'],['t78','台78線']];
+let cur='all',rev=false;
+try{cur=localStorage.getItem('route')||'all';rev=localStorage.getItem('rev')==='1'}catch(e){}
+const grid=document.getElementById('grid'),bar=document.getElementById('bar');
+function render(){
+  let list=cams.filter(c=>cur==='all'||c.g===cur);
+  if(rev)list=list.slice().reverse();
+  const t=Date.now();
+  grid.innerHTML=list.map((c,i)=>`<div class="cam"><img alt="${c.r} ${c.k}" src="${c.u}?t=${t}" onerror="this.outerHTML='<div class=err>影像暫時無法連線</div>'"><div class="cap"><b><span class="sign">${c.r}</span>${c.n}</b><span>${c.k}</span></div></div>`).join('');
+  bar.innerHTML=groups.map(([v,l])=>`<button data-g="${v}" class="${v===cur?'on':''}">${l}</button>`).join('')+`<button id="dir">${rev?'下班：西螺→斗六':'上班：斗六→西螺'}</button><button id="re">重新連線</button>`;
+}
+bar.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.g)cur=b.dataset.g;
+  if(b.id==='dir')rev=!rev;
+  try{localStorage.setItem('route',cur);localStorage.setItem('rev',rev?'1':'0')}catch(e){}
+  render();
+});
+render();
+}
+</script>
+</body>
+</html>
