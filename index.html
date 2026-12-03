@@ -35,6 +35,7 @@ h1 small{display:block;font-size:13px;font-weight:500;opacity:.8;margin-top:6px;
 @media(min-width:900px){.wrap{grid-template-columns:420px minmax(0,1fr);align-items:start}.mapbox{position:sticky;top:14px}}
 .mapbox{background:var(--card);border-radius:16px;overflow:hidden;box-shadow:0 1px 3px #0002}
 #map{height:min(46vh,380px);background:#cfd8d2}
+#map.dk .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.9) contrast(.9)}
 @media(min-width:900px){#map{height:calc(100vh - 120px)}}
 .legend{display:flex;gap:14px;flex-wrap:wrap;padding:10px 14px;font-size:13px;color:var(--sub);border-top:1px solid var(--line)}
 .legend i{display:inline-block;width:18px;height:4px;border-radius:2px;background:var(--road2);vertical-align:middle;margin-right:6px}
@@ -98,7 +99,7 @@ footer{font-size:12px;color:var(--sub);text-align:center;padding:0 16px 30px}
     <div class="list" id="list"></div>
   </section>
 </div>
-<footer>影像：交通部公路局 CCTV、經濟部水利署。地圖：© OpenStreetMap、CARTO。影像中斷請按「重新連線」。</footer>
+<footer>影像：交通部公路局 CCTV、經濟部水利署。地圖：© OpenStreetMap。影像中斷請按「重新連線」。</footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
@@ -137,7 +138,8 @@ let map=null,markers={};
 const dark=matchMedia('(prefers-color-scheme: dark)').matches&&document.documentElement.dataset.theme!=='light';
 try{
   map=L.map('map',{zoomControl:true,attributionControl:true,scrollWheelZoom:false});
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/'+(dark?'dark_all':'rastertiles/voyager')+'/{z}/{x}/{y}{r}.png',{maxZoom:19,subdomains:'abcd',attribution:'© OpenStreetMap © CARTO'}).addTo(map);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+  if(dark)$('#map').classList.add('dk');
   const me=cams.filter(c=>c.g==='me').map(c=>c.ll);
   map.fitBounds(L.latLngBounds(me).pad(.18));
   const fallback=L.polyline([cams[0].ll,[23.7329,120.5099],[23.757,120.5],cams[2].ll,cams[3].ll],{color:'#11804b',weight:6,opacity:.55,dashArray:'8 8'}).addTo(map);
@@ -148,8 +150,8 @@ try{
      L.polyline(g.geometry.coordinates.map(p=>[p[1],p[0]]),{color:'#11804b',weight:5}).addTo(map);
      Object.values(markers).forEach(m=>m.bringToFront&&m.bringToFront());
    }).catch(()=>{});
-  L.marker([23.709,120.545],{icon:L.divIcon({className:'',html:'<div class="end">斗六</div>',iconSize:null,iconAnchor:[20,12]}),interactive:false}).addTo(map);
-  L.marker([23.8005,120.464],{icon:L.divIcon({className:'',html:'<div class="end">西螺</div>',iconSize:null,iconAnchor:[20,12]}),interactive:false}).addTo(map);
+  L.marker([23.703,120.548],{icon:L.divIcon({className:'',html:'<div class="end">斗六</div>',iconSize:null,iconAnchor:[20,12]}),interactive:false}).addTo(map);
+  L.marker([23.803,120.462],{icon:L.divIcon({className:'',html:'<div class="end">西螺</div>',iconSize:null,iconAnchor:[20,12]}),interactive:false}).addTo(map);
 }catch(e){$('#map').outerHTML='<div class="note" style="margin:12px">地圖載入失敗，請重新整理頁面。</div>'}
 
 function drawMarkers(){
