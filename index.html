@@ -42,7 +42,7 @@ h1 small{display:block;font-size:13px;font-weight:500;opacity:.8;margin-top:6px;
 .legend i{display:inline-block;width:18px;height:4px;border-radius:2px;background:var(--road2);vertical-align:middle;margin-right:6px}
 .legend i.alt{background:#8a958f}
 .gm{display:flex;gap:8px;margin-bottom:12px}
-.gm a{flex:1;min-height:52px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:14px;text-decoration:none;font-weight:700;font-size:15px;line-height:1.2;text-align:center;padding:6px 10px}
+.gm a{flex:1;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:14px;text-decoration:none;font-weight:700;font-size:15px;line-height:1.2;text-align:center;padding:6px 10px}
 .gm .traffic{background:var(--sign);color:#2a2100}
 .gm .nav{background:var(--road);color:#fff}
 .gm small{display:block;font-weight:500;font-size:11px;opacity:.8}
@@ -181,8 +181,7 @@ function show(id){const c=cams.find(x=>x.id===id);if(!map||!c)return;$('.mapbox'
 function save(){try{localStorage.setItem('tab3',tab);localStorage.setItem('mode',mode)}catch(e){}}
 
 function render(){
-  labels();drawMarkers();
-  applyMode();
+  applyMode();labels();drawMarkers();
   document.querySelectorAll('#dirs button').forEach(b=>b.classList.toggle('on',b.dataset.m===mode));
   $('#autoHint').textContent=mode==='auto'?(rev?'現在：下班':'現在：上班'):'12點前上班';
   const TR='https://www.google.com/maps/@?api=1&map_action=map&center=23.752,120.505&zoom=13&layer=traffic';
